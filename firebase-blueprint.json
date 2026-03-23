@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "菜品分类，如：店长推荐、新品上市、每桌必读、主食、饮品等",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "分类名称" },
+        "order": { "type": "integer", "description": "排序权重" },
+        "type": { "type": "string", "enum": ["special", "normal"], "description": "分类类型：特殊（如推荐）或普通" }
+      },
+      "required": ["name", "order", "type"]
+    },
+    "Dish": {
+      "title": "Dish",
+      "description": "菜品详情",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "菜品名称" },
+        "description": { "type": "string", "description": "菜品描述" },
+        "price": { "type": "number", "description": "价格" },
+        "imageUrl": { "type": "string", "description": "菜品大图URL" },
+        "categoryId": { "type": "string", "description": "所属分类ID" },
+        "isRecommended": { "type": "boolean", "description": "是否店长推荐" },
+        "isNew": { "type": "boolean", "description": "是否新品上市" },
+        "isSoldOut": { "type": "boolean", "description": "是否售罄" }
+      },
+      "required": ["name", "price", "categoryId"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "顾客订单",
+      "type": "object",
+      "properties": {
+        "address": { "type": "string", "description": "送餐地址" },
+        "phone": { "type": "string", "description": "联系电话" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dishId": { "type": "string" },
+              "name": { "type": "string" },
+              "quantity": { "type": "integer" },
+              "price": { "type": "number" }
+            }
+          }
+        },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["transfer", "cash"], "description": "结算方式" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "memberId": { "type": "string", "description": "会员ID（可选）" }
+      },
+      "required": ["address", "phone", "items", "totalAmount", "paymentMethod", "status", "createdAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "会员信息",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "username": { "type": "string", "description": "用户名" },
+        "email": { "type": "string", "description": "电子邮箱" },
+        "phone": { "type": "string", "description": "手机号码" },
+        "address": { "type": "string", "description": "默认配送地址" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "email", "phone", "address", "createdAt"]
+    },
+    "Advertisement": {
+      "title": "Advertisement",
+      "description": "首页幻灯片广告",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "广告标题" },
+        "titleKr": { "type": "string", "description": "韩文标题" },
+        "imageUrl": { "type": "string", "description": "图片URL" },
+        "videoUrl": { "type": "string", "description": "视频URL" },
+        "type": { "type": "string", "enum": ["image", "video"], "description": "媒体类型" },
+        "order": { "type": "integer", "description": "排序" },
+        "active": { "type": "boolean", "description": "是否启用" }
+      },
+      "required": ["title", "type", "order", "active"]
+    }
+  },
+  "firestore": {
+    "categories": { "schema": "Category", "description": "菜品分类集合" },
+    "dishes": { "schema": "Dish", "description": "菜品集合" },
+    "orders": { "schema": "Order", "description": "订单集合" },
+    "advertisements": { "schema": "Advertisement", "description": "广告幻灯片集合" },
+    "members": { "schema": "Member", "description": "会员信息集合" }
+  }
+}
