@@ -34,6 +34,7 @@
       "properties": {
         "address": { "type": "string", "description": "送餐地址" },
         "phone": { "type": "string", "description": "联系电话" },
+        "customerName": { "type": "string", "description": "顾客姓名" },
         "items": {
           "type": "array",
           "items": {
@@ -52,7 +53,7 @@
         "createdAt": { "type": "string", "format": "date-time" },
         "memberId": { "type": "string", "description": "会员ID（可选）" }
       },
-      "required": ["address", "phone", "items", "totalAmount", "paymentMethod", "status", "createdAt"]
+      "required": ["address", "phone", "customerName", "items", "totalAmount", "paymentMethod", "status", "createdAt"]
     },
     "Member": {
       "title": "Member",
@@ -82,6 +83,29 @@
         "active": { "type": "boolean", "description": "是否启用" }
       },
       "required": ["title", "type", "order", "active"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "网站全局配置",
+      "type": "object",
+      "properties": {
+        "headerImageUrl": { "type": "string" },
+        "storeName": { "type": "string" },
+        "storeNameKr": { "type": "string" },
+        "titleFontSize": { "type": "number" },
+        "titleFontFamily": { "type": "string" },
+        "titleColor": { "type": "string" },
+        "establishedText": { "type": "string" },
+        "registrationEnabled": { "type": "boolean" },
+        "wechatNotificationKey": { "type": "string", "description": "Server酱 SCKEY" },
+        "dishNameFontFamily": { "type": "string" },
+        "dishPriceFontFamily": { "type": "string" },
+        "dishDescriptionFontFamily": { "type": "string" },
+        "dishNameColor": { "type": "string" },
+        "dishPriceColor": { "type": "string" },
+        "dishDescriptionColor": { "type": "string" }
+      },
+      "required": ["headerImageUrl"]
     }
   },
   "firestore": {
@@ -89,6 +113,7 @@
     "dishes": { "schema": "Dish", "description": "菜品集合" },
     "orders": { "schema": "Order", "description": "订单集合" },
     "advertisements": { "schema": "Advertisement", "description": "广告幻灯片集合" },
-    "members": { "schema": "Member", "description": "会员信息集合" }
+    "members": { "schema": "Member", "description": "会员信息集合" },
+    "siteSettings": { "schema": "SiteSettings", "description": "网站全局配置" }
   }
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Component } from 'react';
+import React, { useState, useEffect, useMemo, Component } from 'react';
 import { 
   db, auth, googleProvider, signInWithPopup, signOut, onAuthStateChanged,
   collection, onSnapshot, query, where, orderBy, addDoc, updateDoc, deleteDoc, doc, Timestamp,
@@ -44,13 +44,34 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const SortableItem = ({ id, section, lang, onToggle, onDelete }: { 
+const FONT_OPTIONS = [
+  { label: '默认 (衬线)', labelKr: '기본 (세리프)', value: '' },
+  { label: '抖音美好体', labelKr: 'Douyin Sans', value: "'DouyinSans', sans-serif" },
+  { label: '无衬线', labelKr: '산세리프', value: 'ui-sans-serif, system-ui, sans-serif' },
+  { label: '等宽', labelKr: '모노스페이스', value: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' },
+  { label: 'Playfair Display', labelKr: 'Playfair Display', value: "'Playfair Display', serif" },
+  { label: 'Cormorant Garamond', labelKr: 'Cormorant Garamond', value: "'Cormorant Garamond', serif" },
+  // Chinese Fonts
+  { label: '思源黑体 (Noto Sans SC)', labelKr: '본고딕 (Noto Sans SC)', value: "'Noto Sans SC', sans-serif" },
+  { label: '思源宋体 (Noto Serif SC)', labelKr: '본명조 (Noto Serif SC)', value: "'Noto Serif SC', serif" },
+  { label: '站酷快乐体 (ZCOOL KuaiLe)', labelKr: 'ZCOOL KuaiLe', value: "'ZCOOL KuaiLe', sans-serif" },
+  { label: '站酷小薇体 (ZCOOL XiaoWei)', labelKr: 'ZCOOL XiaoWei', value: "'ZCOOL XiaoWei', serif" },
+  { label: '马善政毛笔体 (Ma Shan Zheng)', labelKr: 'Ma Shan Zheng', value: "'Ma Shan Zheng', cursive" },
+  // Korean Fonts
+  { label: 'Nanum Gothic', labelKr: '나눔고딕 (Nanum Gothic)', value: "'Nanum Gothic', sans-serif" },
+  { label: 'Nanum Myeongjo', labelKr: '나눔명조 (Nanum Myeongjo)', value: "'Nanum Myeongjo', serif" },
+  { label: 'Nanum Pen Script', labelKr: '나눔펜글씨 (Nanum Pen Script)', value: "'Nanum Pen Script', cursive" },
+  { label: 'Black Han Sans', labelKr: '검은고딕 (Black Han Sans)', value: "'Black Han Sans', sans-serif" },
+  { label: 'Do Hyeon', labelKr: '도현체 (Do Hyeon)', value: "'Do Hyeon', sans-serif" },
+];
+
+const SortableItem: React.FC<{ 
   id: string; 
   section: any; 
   lang: 'cn' | 'kr';
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
-}) => {
+}> = ({ id, section, lang, onToggle, onDelete }) => {
   const {
     attributes,
     listeners,
@@ -112,7 +133,52 @@ const SortableItem = ({ id, section, lang, onToggle, onDelete }: {
 
 // --- Components ---
 
-const MagazineHeader = ({ 
+const TwinklingStars = () => {
+  const stars = useMemo(() => Array.from({ length: 25 }).map((_, i) => ({
+    id: i,
+    top: `${Math.random() * 100}%`,
+    left: `${Math.random() * 100}%`,
+    size: Math.random() * 20 + 15, // Larger size: 15px to 35px
+    duration: Math.random() * 4 + 4,
+    delay: Math.random() * 10,
+    rotation: Math.random() * 360,
+  })), []);
+
+  return (
+    <div className="absolute inset-0 pointer-events-none z-[5] overflow-hidden">
+      {stars.map((star) => (
+        <motion.div
+          key={star.id}
+          initial={{ opacity: 0, scale: 0, rotate: star.rotation }}
+          animate={{ 
+            opacity: [0, 0.6, 0],
+            scale: [0, 1, 0],
+            rotate: star.rotation + 45,
+          }}
+          transition={{
+            duration: star.duration,
+            repeat: Infinity,
+            delay: star.delay,
+            ease: "easeInOut",
+          }}
+          style={{
+            position: 'absolute',
+            top: star.top,
+            left: star.left,
+            width: star.size,
+            height: star.size,
+          }}
+        >
+          <svg viewBox="0 0 100 100" fill="white" className="w-full h-full drop-shadow-[0_0_10px_rgba(255,255,255,0.9)]">
+            <path d="M 50 0 C 50 45 55 50 100 50 C 55 50 50 55 50 100 C 50 55 45 50 0 50 C 45 50 50 45 50 0" />
+          </svg>
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
+const MagazineHeader: React.FC<any> = ({ 
   title, 
   subtitle, 
   lang, 
@@ -121,22 +187,14 @@ const MagazineHeader = ({
   titleFontFamily,
   titleColor,
   establishedText
-}: { 
-  title: string; 
-  subtitle?: string; 
-  lang: 'cn' | 'kr'; 
-  headerImageUrl?: string;
-  titleFontSize?: number;
-  titleFontFamily?: string;
-  titleColor?: string;
-  establishedText?: string;
-}) => {
+}: any) => {
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 500], [0, 200]);
   const opacity = useTransform(scrollY, [0, 300], [1, 0]);
 
   return (
     <header className="relative h-[70vh] md:h-[80vh] w-full overflow-hidden bg-ink-black">
+      <TwinklingStars />
       <motion.div 
         style={{ y }}
         className="absolute inset-0 z-0"
@@ -267,7 +325,7 @@ class ErrorBoundary extends (Component as any) {
   }
 }
 
-const HeroCarousel = ({ ads, lang }: { ads: Advertisement[]; lang: 'cn' | 'kr' }) => {
+const HeroCarousel: React.FC<any> = ({ ads, lang }) => {
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -370,7 +428,7 @@ const HeroCarousel = ({ ads, lang }: { ads: Advertisement[]; lang: 'cn' | 'kr' }
   );
 };
 
-const DishCard: React.FC<{ dish: Dish; onAdd: (dish: Dish) => void; lang: 'cn' | 'kr' }> = ({ dish, onAdd, lang }) => {
+const DishCard: React.FC<{ dish: Dish; onAdd: (dish: Dish) => void; lang: 'cn' | 'kr'; settings: SiteSettings | null }> = ({ dish, onAdd, lang, settings }) => {
   const t = (cn: string, kr: string) => lang === 'cn' ? cn : kr;
   
   return (
@@ -440,7 +498,16 @@ const DishCard: React.FC<{ dish: Dish; onAdd: (dish: Dish) => void; lang: 'cn' |
         <div className="flex flex-col md:flex-row justify-between items-start gap-1 md:gap-4 mb-2 md:mb-3">
           <div className="flex-grow">
             <div className="flex items-center gap-2 md:gap-3 mb-0.5 md:mb-1">
-              <h3 className="text-base md:text-2xl font-serif italic text-ink-black tracking-tighter leading-tight line-clamp-1">
+              <h3 
+                style={{ 
+                  fontFamily: settings?.dishNameFontFamily || undefined,
+                  color: settings?.dishNameColor || undefined
+                }}
+                className={cn(
+                  "text-base md:text-2xl italic text-ink-black tracking-tighter leading-tight line-clamp-1",
+                  !settings?.dishNameFontFamily && "font-serif"
+                )}
+              >
                 {lang === 'cn' ? dish.name : (dish.nameKr || dish.name)}
               </h3>
             </div>
@@ -449,11 +516,32 @@ const DishCard: React.FC<{ dish: Dish; onAdd: (dish: Dish) => void; lang: 'cn' |
             </p>
           </div>
           <div className="text-left md:text-right">
-            <span className="text-sm md:text-xl font-serif text-chinese-red tracking-tighter font-bold">₩{dish.price.toLocaleString()}</span>
+            <span 
+              style={{ 
+                fontFamily: settings?.dishPriceFontFamily || undefined,
+                color: settings?.dishPriceColor || undefined
+              }}
+              className={cn(
+                "text-sm md:text-xl tracking-tighter font-bold",
+                !settings?.dishPriceFontFamily && "font-serif",
+                !settings?.dishPriceColor && "text-chinese-red"
+              )}
+            >
+              ₩{dish.price.toLocaleString()}
+            </span>
           </div>
         </div>
 
-        <p className="text-[10px] md:text-xs text-gray-500 line-clamp-1 md:line-clamp-2 font-sans leading-relaxed mb-3 md:mb-4 h-4 md:h-8 opacity-60">
+        <p 
+          style={{ 
+            fontFamily: settings?.dishDescriptionFontFamily || undefined,
+            color: settings?.dishDescriptionColor || undefined
+          }}
+          className={cn(
+            "text-[10px] md:text-xs text-gray-500 line-clamp-1 md:line-clamp-2 leading-relaxed mb-3 md:mb-4 h-4 md:h-8 opacity-60",
+            !settings?.dishDescriptionFontFamily && "font-sans"
+          )}
+        >
           {lang === 'cn' ? dish.description : (dish.descriptionKr || dish.description)}
         </p>
 
@@ -509,6 +597,7 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [address, setAddress] = useState<string>(() => localStorage.getItem('delivery_address') || '');
   const [phone, setPhone] = useState<string>(() => localStorage.getItem('delivery_phone') || '');
+  const [customerName, setCustomerName] = useState<string>(() => localStorage.getItem('delivery_name') || '');
   const [paymentMethod, setPaymentMethod] = useState<'transfer' | 'cash'>('transfer');
   const [memberProfile, setMemberProfile] = useState<MemberProfile | null>(null);
   const [members, setMembers] = useState<MemberProfile[]>([]);
@@ -530,9 +619,10 @@ export default function App() {
           if (profileDoc.exists()) {
             const profile = profileDoc.data() as MemberProfile;
             setMemberProfile(profile);
-            // Auto-fill address and phone from profile
+            // Auto-fill address, phone and name from profile
             setAddress(profile.address);
             setPhone(profile.phone);
+            setCustomerName(profile.username);
           } else {
             setMemberProfile(null);
           }
@@ -698,8 +788,8 @@ export default function App() {
   };
 
   const submitOrder = async () => {
-    if (!address || !phone) {
-      alert("请填写完整的送餐地址和联系电话");
+    if (!address || !phone || !customerName) {
+      alert("请填写完整的送餐地址、联系电话和姓名");
       return;
     }
     if (cart.length === 0) return;
@@ -709,6 +799,7 @@ export default function App() {
       const orderData = {
         address,
         phone,
+        customerName,
         items: cart.map(item => ({
           dishId: item.dish.id,
           name: item.dish.name,
@@ -724,10 +815,37 @@ export default function App() {
       };
 
       await addDoc(collection(db, 'orders'), orderData);
+
+      // Send WeChat Notification if configured (Server酱)
+      if (siteSettings?.wechatNotificationKey) {
+        const title = `新订单: ${customerName} (${totalAmount}元)`;
+        const itemsList = cart.map(item => `${item.dish.name} x${item.quantity}`).join('\n');
+        const desp = `
+### 订单详情
+- **顾客姓名:** ${customerName}
+- **联系电话:** ${phone}
+- **配送地址:** ${address}
+- **结算方式:** ${paymentMethod === 'transfer' ? '转账' : '现金'}
+- **订单总额:** ¥${totalAmount}
+- **下单时间:** ${new Date().toLocaleString()}
+
+### 菜品内容
+${itemsList}
+        `.trim();
+        
+        const url = `https://sctapi.ftqq.com/${siteSettings.wechatNotificationKey}.send`;
+        const params = new URLSearchParams();
+        params.append('title', title);
+        params.append('desp', desp);
+
+        fetch(`${url}?${params.toString()}`, { mode: 'no-cors' })
+          .catch(e => console.error("WeChat notification failed", e));
+      }
       
       // Save info for next time
       localStorage.setItem('delivery_address', address);
       localStorage.setItem('delivery_phone', phone);
+      localStorage.setItem('delivery_name', customerName);
 
       setCart([]);
       setIsCartOpen(false);
@@ -861,19 +979,19 @@ export default function App() {
         );
       case 'member':
         return (
-          <div key={section.id} className="max-w-7xl mx-auto px-6 mb-12">
-            <div className="bg-ink-black text-silk-white p-8 rounded-3xl relative overflow-hidden group">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-imperial-gold/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:bg-imperial-gold/20 transition-colors duration-700" />
-              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
+          <div key={section.id} className="max-w-4xl mx-auto px-6 my-20">
+            <div className="bg-ink-black text-silk-white p-6 rounded-2xl relative overflow-hidden group">
+              <div className="absolute top-0 right-0 w-48 h-48 bg-imperial-gold/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:bg-imperial-gold/20 transition-colors duration-700" />
+              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
-                  <h3 className="text-3xl font-serif italic mb-2">{t('加入我们的会员', '멤버십에 가입하세요')}</h3>
-                  <p className="text-silk-white/60 text-xs uppercase tracking-[0.3em] font-bold">
+                  <h3 className="text-xl font-serif italic mb-1">{t('加入我们的会员', '멤버십에 가입하세요')}</h3>
+                  <p className="text-silk-white/60 text-[10px] uppercase tracking-[0.2em] font-bold">
                     {t('享受专属折扣和积分奖励', '독점 할인 및 포인트 혜택을 누리세요')}
                   </p>
                 </div>
                 <button 
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="bg-imperial-gold text-ink-black px-10 py-4 rounded-full font-bold uppercase tracking-[0.2em] text-[11px] hover:bg-silk-white transition-all duration-500 shadow-xl self-start md:self-center"
+                  className="bg-imperial-gold text-ink-black px-8 py-3 rounded-full font-bold uppercase tracking-[0.2em] text-[10px] hover:bg-silk-white transition-all duration-500 shadow-xl self-start md:self-center"
                 >
                   {t('立即加入', '지금 가입하기')}
                 </button>
@@ -887,7 +1005,7 @@ export default function App() {
             <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-x-4 md:gap-x-12 gap-y-12 md:gap-y-20">
               <AnimatePresence mode="popLayout">
                 {filteredDishes.map(dish => (
-                  <DishCard key={dish.id} dish={dish} onAdd={addToCart} lang={lang} />
+                  <DishCard key={dish.id} dish={dish} onAdd={addToCart} lang={lang} settings={siteSettings} />
                 ))}
               </AnimatePresence>
             </div>
@@ -1092,9 +1210,9 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="fixed bottom-8 right-8 z-50 w-12 h-12 bg-ink-black text-silk-white flex items-center justify-center shadow-2xl hover:bg-chinese-red transition-all duration-500 group"
+            className="fixed bottom-24 right-6 md:bottom-8 md:right-8 z-50 text-ink-black hover:text-chinese-red transition-all duration-500 group"
           >
-            <ChevronLeft size={20} className="rotate-90 group-hover:-translate-y-1 transition-transform" />
+            <ChevronLeft size={32} className="rotate-90 group-hover:-translate-y-2 transition-transform" />
           </motion.button>
         )}
       </AnimatePresence>
@@ -1231,6 +1349,16 @@ export default function App() {
                       </div>
                     )}
                     <div className="space-y-4">
+                      <div className="relative group">
+                        <input
+                          type="text"
+                          placeholder={t('您的姓名', '성함')}
+                          value={customerName}
+                          onChange={(e) => setCustomerName(e.target.value)}
+                          className="w-full bg-transparent border-b border-ink-black/10 py-3 text-sm focus:border-imperial-gold outline-none transition-all placeholder:text-ink-black/20"
+                        />
+                        <div className="absolute bottom-0 left-0 w-0 h-[1px] bg-imperial-gold group-focus-within:w-full transition-all duration-700" />
+                      </div>
                       <div className="relative group">
                         <input
                           type="tel"
@@ -1492,16 +1620,16 @@ const AdminPanel = ({ user, categories, dishes, orders, members, advertisements,
     setAdminAuthError('');
     try {
       let loginEmail = adminAuthForm.email;
-      // If the user only enters the username "aoba2026", append "@admin.com"
-      if (loginEmail === 'aoba2026') {
-        loginEmail = 'aoba2026@admin.com';
+      // If the input is just a username (no @), append the admin domain
+      if (loginEmail && !loginEmail.includes('@')) {
+        loginEmail = `${loginEmail}@admin.com`;
       }
       await signInWithEmailAndPassword(auth, loginEmail, adminAuthForm.password);
     } catch (err: any) {
       console.error("Admin auth error:", err);
       if (err.code === 'auth/operation-not-allowed') {
         setAdminAuthError(t('认证服务未开启。请在 Firebase 控制台启用 Email/Password。', '인증 서비스가 활성화되지 않았습니다. Firebase 콘솔에서 이메일/비밀번호를 활성화해 주세요.'));
-      } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+      } else if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-email') {
         setAdminAuthError(t('邮箱或密码错误', '이메일 또는 비밀번호가 잘못되었습니다'));
       } else {
         setAdminAuthError(err.message);
@@ -1535,7 +1663,7 @@ const AdminPanel = ({ user, categories, dishes, orders, members, advertisements,
 
       if (oldIndex !== -1 && newIndex !== -1) {
         const layout = editingSettings.homepageLayout!;
-        const newLayout = arrayMove(layout, oldIndex, newIndex).map((s, i) => ({ ...s, order: i }));
+        const newLayout = arrayMove(layout, oldIndex, newIndex).map((s: any, i) => ({ ...s, order: i }));
         setEditingSettings(prev => ({ ...prev!, homepageLayout: newLayout }));
       }
     }
@@ -1719,7 +1847,6 @@ const AdminPanel = ({ user, categories, dishes, orders, members, advertisements,
               value={adminAuthForm.email}
               onChange={(e) => setAdminAuthForm({ ...adminAuthForm, email: e.target.value })}
               className="w-full bg-transparent border-b border-imperial-gold/30 py-2 focus:border-ink-black transition-colors outline-none text-sm"
-              placeholder="aoba2026"
               required
             />
           </div>
@@ -1848,6 +1975,7 @@ const AdminPanel = ({ user, categories, dishes, orders, members, advertisements,
                   </div>
                   <div className="mb-4 p-4 bg-gray-50 border-l-4 border-imperial-gold">
                     <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">{t("配送信息", "배송 정보")}</p>
+                    <p className="text-sm font-sans">{t("姓名", "성함")}: {order.customerName || t("未填写", "미입력")}</p>
                     <p className="text-sm font-sans">{t("电话", "전화")}: {order.phone}</p>
                     <p className="text-sm font-sans">{t("地址", "주소")}: {order.address}</p>
                     <p className="text-sm font-sans mt-2 flex items-center">
@@ -2321,12 +2449,9 @@ const AdminPanel = ({ user, categories, dishes, orders, members, advertisements,
                       onChange={e => setEditingSettings(prev => ({ ...prev, titleFontFamily: e.target.value }))}
                       className="w-full bg-white border border-imperial-gold/20 p-4 rounded-none focus:outline-none focus:border-imperial-gold font-sans"
                     >
-                      <option value="">{t('默认 (衬线)', '기본 (세리프)')}</option>
-                      <option value="'DouyinSans', sans-serif">{t('抖音美好体', 'Douyin Sans')}</option>
-                      <option value="ui-sans-serif, system-ui, sans-serif">{t('无衬线', '산세리프')}</option>
-                      <option value="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">{t('等宽', '모노스페이스')}</option>
-                      <option value="'Playfair Display', serif">Playfair Display</option>
-                      <option value="'Cormorant Garamond', serif">Cormorant Garamond</option>
+                      {FONT_OPTIONS.map(opt => (
+                        <option key={opt.value} value={opt.value}>{lang === 'cn' ? opt.label : opt.labelKr}</option>
+                      ))}
                     </select>
                   </div>
                   <div>
@@ -2358,6 +2483,123 @@ const AdminPanel = ({ user, categories, dishes, orders, members, advertisements,
                     className="w-full bg-white border border-imperial-gold/20 p-4 rounded-none focus:outline-none focus:border-imperial-gold font-sans"
                     placeholder="ESTABLISHED SINCE 1998"
                   />
+                </div>
+
+                <div className="border-t border-imperial-gold/10 pt-6 space-y-6">
+                  <h4 className="text-sm uppercase tracking-widest font-bold text-imperial-gold">{t("菜品显示设置", "메뉴 표시 설정")}</h4>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">{t('菜品名称字体', '메뉴 이름 글꼴')}</label>
+                      <select 
+                        value={editingSettings?.dishNameFontFamily || ''}
+                        onChange={e => setEditingSettings(prev => ({ ...prev, dishNameFontFamily: e.target.value }))}
+                        className="w-full bg-white border border-imperial-gold/20 p-4 rounded-none focus:outline-none focus:border-imperial-gold font-sans"
+                      >
+                        {FONT_OPTIONS.map(opt => (
+                          <option key={opt.value} value={opt.value}>{lang === 'cn' ? opt.label : opt.labelKr}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">{t('菜品名称颜色', '메뉴 이름 색상')}</label>
+                      <div className="flex gap-2">
+                        <input 
+                          type="color"
+                          value={editingSettings?.dishNameColor || '#000000'}
+                          onChange={e => setEditingSettings(prev => ({ ...prev, dishNameColor: e.target.value }))}
+                          className="h-14 w-14 bg-white border border-imperial-gold/20 p-1 rounded-none focus:outline-none focus:border-imperial-gold"
+                        />
+                        <input 
+                          type="text"
+                          value={editingSettings?.dishNameColor || ''}
+                          onChange={e => setEditingSettings(prev => ({ ...prev, dishNameColor: e.target.value }))}
+                          className="flex-grow bg-white border border-imperial-gold/20 p-4 rounded-none focus:outline-none focus:border-imperial-gold font-sans"
+                          placeholder="#000000"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">{t('菜品价格字体', '메뉴 가격 글꼴')}</label>
+                      <select 
+                        value={editingSettings?.dishPriceFontFamily || ''}
+                        onChange={e => setEditingSettings(prev => ({ ...prev, dishPriceFontFamily: e.target.value }))}
+                        className="w-full bg-white border border-imperial-gold/20 p-4 rounded-none focus:outline-none focus:border-imperial-gold font-sans"
+                      >
+                        {FONT_OPTIONS.map(opt => (
+                          <option key={opt.value} value={opt.value}>{lang === 'cn' ? opt.label : opt.labelKr}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">{t('菜品价格颜色', '메뉴 가격 색상')}</label>
+                      <div className="flex gap-2">
+                        <input 
+                          type="color"
+                          value={editingSettings?.dishPriceColor || '#e60012'}
+                          onChange={e => setEditingSettings(prev => ({ ...prev, dishPriceColor: e.target.value }))}
+                          className="h-14 w-14 bg-white border border-imperial-gold/20 p-1 rounded-none focus:outline-none focus:border-imperial-gold"
+                        />
+                        <input 
+                          type="text"
+                          value={editingSettings?.dishPriceColor || ''}
+                          onChange={e => setEditingSettings(prev => ({ ...prev, dishPriceColor: e.target.value }))}
+                          className="flex-grow bg-white border border-imperial-gold/20 p-4 rounded-none focus:outline-none focus:border-imperial-gold font-sans"
+                          placeholder="#e60012"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">{t('菜品描述字体', '메뉴 설명 글꼴')}</label>
+                      <select 
+                        value={editingSettings?.dishDescriptionFontFamily || ''}
+                        onChange={e => setEditingSettings(prev => ({ ...prev, dishDescriptionFontFamily: e.target.value }))}
+                        className="w-full bg-white border border-imperial-gold/20 p-4 rounded-none focus:outline-none focus:border-imperial-gold font-sans"
+                      >
+                        {FONT_OPTIONS.map(opt => (
+                          <option key={opt.value} value={opt.value}>{lang === 'cn' ? opt.label : opt.labelKr}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">{t('菜品描述颜色', '메뉴 설명 색상')}</label>
+                      <div className="flex gap-2">
+                        <input 
+                          type="color"
+                          value={editingSettings?.dishDescriptionColor || '#6b7280'}
+                          onChange={e => setEditingSettings(prev => ({ ...prev, dishDescriptionColor: e.target.value }))}
+                          className="h-14 w-14 bg-white border border-imperial-gold/20 p-1 rounded-none focus:outline-none focus:border-imperial-gold"
+                        />
+                        <input 
+                          type="text"
+                          value={editingSettings?.dishDescriptionColor || ''}
+                          onChange={e => setEditingSettings(prev => ({ ...prev, dishDescriptionColor: e.target.value }))}
+                          className="flex-grow bg-white border border-imperial-gold/20 p-4 rounded-none focus:outline-none focus:border-imperial-gold font-sans"
+                          placeholder="#6b7280"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase tracking-widest font-bold text-gray-400 mb-2">{t('微信通知 Key (Server酱 SCKEY)', '웨이신 알림 Key (Server酱 SCKEY)')}</label>
+                  <input 
+                    type="text"
+                    placeholder="SCT..."
+                    value={editingSettings?.wechatNotificationKey || ''}
+                    onChange={e => setEditingSettings(prev => ({ ...prev, wechatNotificationKey: e.target.value }))}
+                    className="w-full bg-white border border-imperial-gold/20 p-4 rounded-none focus:outline-none focus:border-imperial-gold font-sans"
+                  />
+                  <p className="mt-2 text-[10px] text-gray-400 italic">
+                    {t('用于接收新订单通知。请前往 sct.ftqq.com 获取 SCKEY。', '새 주문 알림을 받는 데 사용됩니다. sct.ftqq.com에서 SCKEY를 받으세요.')}
+                  </p>
                 </div>
               </div>
 

@@ -32,6 +32,7 @@ export interface Order {
   id: string;
   address: string;
   phone: string;
+  customerName?: string;
   items: OrderItem[];
   totalAmount: number;
   paymentMethod: 'transfer' | 'cash';
@@ -87,5 +88,12 @@ export interface SiteSettings {
   titleColor?: string;
   establishedText?: string;
   registrationEnabled?: boolean;
+  wechatNotificationKey?: string;
+  dishNameFontFamily?: string;
+  dishPriceFontFamily?: string;
+  dishDescriptionFontFamily?: string;
+  dishNameColor?: string;
+  dishPriceColor?: string;
+  dishDescriptionColor?: string;
   homepageLayout?: HomepageSection[];
 }

@@ -13,7 +13,7 @@ service cloud.firestore {
     //         categoryId (string), isRecommended (bool), isNew (bool), isSoldOut (bool)
     //
     // Collection: orders
-    // Fields: address (string), phone (string), items (list of maps), totalAmount (number), 
+    // Fields: address (string), phone (string), customerName (string), items (list of maps), totalAmount (number), 
     //         paymentMethod (string: transfer|cash), status (string: pending|confirmed|completed|cancelled), 
     //         createdAt (timestamp), memberId (string, optional)
     //
@@ -54,6 +54,7 @@ service cloud.firestore {
     function isValidOrder(data) {
       return data.address is string && data.address.size() > 0 &&
              data.phone is string && data.phone.size() > 0 &&
+             data.customerName is string && data.customerName.size() > 0 &&
              data.items is list &&
              data.totalAmount is number &&
              data.paymentMethod in ['transfer', 'cash'] &&
